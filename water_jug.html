@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💧 Water Jug Problem - Magical Water Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating bubbles animation */
+        .bubble {
+            position: absolute;
+            bottom: -100px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: bubble 15s ease-in infinite;
+            z-index: 0;
+        }
+
+        @keyframes bubble {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(255, 255, 255, 0.5);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+            animation: containerAppear 1s ease-out;
+        }
+
+        @keyframes containerAppear {
+            0% {
+                transform: scale(0.8) translateY(50px);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Creative water wave header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.3)" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,170.7C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-repeat: no-repeat;
+            animation: wave 10s linear infinite;
+        }
+
+        .wave2 {
+            opacity: 0.5;
+            animation: wave 15s linear infinite reverse;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0) translateY(0); }
+            50% { transform: translateX(-25%) translateY(5px); }
+            100% { transform: translateX(-50%) translateY(0); }
+        }
+
+        .raindrop {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.6);
+            animation: rain 2s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rain {
+            0% {
+                transform: translateY(-10px) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100px) rotate(20deg);
+                opacity: 0;
+            }
+        }
+
+        /* Magical input section */
+        .input-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 30px;
+            padding: 30px;
+            margin: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), inset 0 2px 5px rgba(255, 255, 255, 0.8);
+            transform: perspective(1000px) rotateX(1deg);
+            transition: all 0.3s;
+        }
+
+        .input-section:hover {
+            transform: perspective(1000px) rotateX(0deg) translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .input-card {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .input-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .input-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Animated jugs */
+        .jugs-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 80px;
+            margin: 40px 0;
+            flex-wrap: wrap;
+            perspective: 1000px;
+        }
+
+        .jug-wrapper {
+            position: relative;
+            animation: jugAppear 0.8s ease-out;
+        }
+
+        .jug-wrapper:nth-child(1) { animation-delay: 0.2s; }
+        .jug-wrapper:nth-child(2) { animation-delay: 0.4s; }
+
+        @keyframes jugAppear {
+            0% {
+                opacity: 0;
+                transform: translateY(100px) rotate(-10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotate(0);
+            }
+        }
+
+        .jug {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            filter: drop-shadow(0 10px 15px rgba(0, 0, 0, 0.2));
+        }
+
+        .jug-glow {
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            right: -20px;
+            bottom: -20px;
+            background: radial-gradient(circle at 30% 30%, rgba(102, 126, 234, 0.3), transparent 70%);
+            border-radius: 50%;
+            animation: glow 3s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes glow {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        .jug-label {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .jug-container {
+            width: 200px;
+            height: 300px;
+            border: 6px solid #333;
+            border-radius: 0 0 40px 40px;
+            position: relative;
+            background: linear-gradient(135deg, #e0e0e0 0%, #f5f5f5 100%);
+            overflow: hidden;
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.2), inset 0 -5px 10px rgba(0, 0, 0, 0.1);
+            transform-style: preserve-3d;
+            transition: transform 0.3s;
+        }
+
+        .jug-container:hover {
+            transform: rotateY(5deg) rotateX(5deg);
+        }
+
+        .water {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+            box-shadow: inset 0 -5px 10px rgba(0, 0, 0, 0.2);
+            animation: waterRipple 3s infinite;
+        }
+
+        @keyframes waterRipple {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(1.02); }
+        }
+
+        .water span {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 25px;
+            backdrop-filter: blur(5px);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .bubble-effect {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .bubble-effect span {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: bubbleRise 3s infinite;
+        }
+
+        @keyframes bubbleRise {
+            0% {
+                transform: translateY(0) scale(0);
+                opacity: 0;
+            }
+            20% {
+                transform: translateY(-20px) scale(1);
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-150px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Creative step visualization */
+        .steps-container {
+            max-height: 400px;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: slideIn 0.5s ease-out;
+            transform-origin: left;
+            border-left: 5px solid transparent;
+        }
+
+        @keyframes slideIn {
+            0% {
+                opacity: 0;
+                transform: translateX(-50px) scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .step-item:hover {
+            transform: translateX(10px) scale(1.02);
+            border-left-color: #667eea;
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-number {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 20px;
+            animation: spin 0.5s ease-out;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .action-badge {
+            padding: 8px 15px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 600;
+            animation: badgePop 0.3s ease-out;
+        }
+
+        @keyframes badgePop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .action-fill { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; }
+        .action-empty { background: linear-gradient(135deg, #fc466b, #3f5efb); color: white; }
+        .action-pour { background: linear-gradient(135deg, #f7b733, #fc4a1a); color: white; }
+
+        /* Interactive particles */
+        .particles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: particleFloat 4s infinite;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 3D flip stats cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+            perspective: 1000px;
+        }
+
+        .stat-flip-card {
+            background: transparent;
+            height: 120px;
+            cursor: pointer;
+        }
+
+        .stat-flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .stat-flip-card:hover .stat-flip-inner {
+            transform: rotateY(180deg);
+        }
+
+        .stat-front, .stat-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-front {
+            background: white;
+        }
+
+        .stat-back {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        /* Celebration animation */
+        .celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            animation: confetti 3s ease-out forwards;
+        }
+
+        @keyframes confetti {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .firework {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            box-shadow: 
+                0 0 10px 2px #ff0,
+                0 0 20px 5px #f0f,
+                0 0 30px 10px #0ff;
+            animation: firework 1s ease-out forwards;
+        }
+
+        @keyframes firework {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(30); opacity: 0; }
+        }
+
+        /* Water droplets */
+        .droplet {
+            position: absolute;
+            color: #4facfe;
+            animation: dropletFall 2s linear infinite;
+        }
+
+        @keyframes dropletFall {
+            0% {
+                transform: translateY(-20px) scale(0.5);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(50px) scale(1.5);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating bubbles background -->
+    <div id="bubbles"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="wave"></div>
+            <div class="wave wave2"></div>
+            <h1 style="font-size: 3em; margin-bottom: 10px; position: relative;">
+                <i class="fas fa-water"></i> Magical Water Jugs
+            </h1>
+            <p style="font-size: 1.3em; opacity: 0.95;">Where Mathematics Meets Magic ✨</p>
+            
+            <!-- Rain drops -->
+            <div id="rainContainer" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-grid">
+                <div class="input-card">
+                    <div class="input-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <label style="display: block; color: #555; margin-bottom: 10px;">Jug X Capacity</label>
+                    <input type="number" id="jugX" min="1" max="20" value="5" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1.1em;">
+                </div>
+                <div class="input-card">
+                    <div class="input-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <label style="display: block; color: #555; margin-bottom: 10px;">Jug Y Capacity</label>
+                    <input type="number" id="jugY" min="1" max="20" value="3" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1.1em;">
+                </div>
+                <div class="input-card">
+                    <div class="input-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <label style="display: block; color: #555; margin-bottom: 10px;">Target Amount</label>
+                    <input type="number" id="target" min="1" max="20" value="4" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 12px; font-size: 1.1em;">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                <button class="btn btn-primary" onclick="celebrateAndSolve()">
+                    <i class="fas fa-magic"></i> Cast Water Spell
+                </button>
+                <button class="btn btn-secondary" onclick="resetWithAnimation()">
+                    <i class="fas fa-undo-alt"></i> Reset Magic
+                </button>
+                <button class="btn btn-success" onclick="setExampleWithSparkles()">
+                    <i class="fas fa-star"></i> ✨ Classic Spell (5,3,4)
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-flip-card">
+                <div class="stat-flip-inner">
+                    <div class="stat-front">
+                        <div class="stat-value" id="gcdValue">1</div>
+                        <div class="stat-label">GCD Value</div>
+                    </div>
+                    <div class="stat-back">
+                        <div>Greatest Common Divisor</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-flip-card">
+                <div class="stat-flip-inner">
+                    <div class="stat-front">
+                        <div id="solvableBadge">✨</div>
+                        <div class="stat-label">Problem Status</div>
+                    </div>
+                    <div class="stat-back">
+                        <div>Solvable if target % GCD = 0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-flip-card">
+                <div class="stat-flip-inner">
+                    <div class="stat-front">
+                        <div class="stat-value" id="stepsCount">0</div>
+                        <div class="stat-label">Magic Steps</div>
+                    </div>
+                    <div class="stat-back">
+                        <div>Total spells cast</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="jugs-container">
+            <div class="jug-wrapper">
+                <div class="jug-glow"></div>
+                <div class="jug">
+                    <span class="jug-label"><i class="fas fa-flask"></i> Jug X</span>
+                    <div class="jug-container" id="jug1Container">
+                        <div class="water" id="jug1Water" style="height: 0%;">
+                            <span id="jug1Amount">0</span>
+                        </div>
+                        <div class="bubble-effect" id="bubbles1"></div>
+                    </div>
+                    <div class="jug-capacity" id="jug1Capacity">Capacity: 5L</div>
+                </div>
+            </div>
+            <div class="jug-wrapper">
+                <div class="jug-glow"></div>
+                <div class="jug">
+                    <span class="jug-label"><i class="fas fa-flask"></i> Jug Y</span>
+                    <div class="jug-container" id="jug2Container">
+                        <div class="water" id="jug2Water" style="height: 0%;">
+                            <span id="jug2Amount">0</span>
+                        </div>
+                        <div class="bubble-effect" id="bubbles2"></div>
+                    </div>
+                    <div class="jug-capacity" id="jug2Capacity">Capacity: 3L</div>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 30px;">
+            <h3 style="margin-bottom: 20px; color: #333; display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-scroll"></i> Magic Spell Book
+                <span class="badge badge-info" id="currentAction" style="margin-left: auto;">Ready to cast spells</span>
+            </h3>
+            <div class="steps-container" id="stepsList">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <div class="step-desc">Initial state: Both jugs empty</div>
+                    <div class="step-jugs">
+                        <span class="jug-indicator"><i class="fas fa-flask"></i> 0L</span>
+                        <span class="jug-indicator"><i class="fas fa-flask"></i> 0L</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration container -->
+    <div id="celebrationContainer" class="celebration" style="display: none;"></div>
+
+    <script>
+        let currentStep = 0;
+        let steps = [];
+        let xCapacity, yCapacity, target;
+        let animationInterval;
+
+        // Create floating bubbles
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            for (let i = 0; i < 20; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 100 + 20;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                bubble.style.animationDelay = Math.random() * 5 + 's';
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+
+        // Create rain effect
+        function createRain() {
+            const rainContainer = document.getElementById('rainContainer');
+            setInterval(() => {
+                const drop = document.createElement('i');
+                drop.className = 'fas fa-tint raindrop';
+                drop.style.left = Math.random() * 100 + '%';
+                drop.style.animationDuration = (Math.random() * 1 + 1) + 's';
+                drop.style.fontSize = (Math.random() * 10 + 10) + 'px';
+                rainContainer.appendChild(drop);
+                
+                setTimeout(() => {
+                    drop.remove();
+                }, 2000);
+            }, 200);
+        }
+
+        // Create bubbles in jugs
+        function createJugBubbles(jugId) {
+            const bubbleContainer = document.getElementById(`bubbles${jugId}`);
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    const bubble = document.createElement('span');
+                    const size = Math.random() * 10 + 5;
+                    bubble.style.width = size + 'px';
+                    bubble.style.height = size + 'px';
+                    bubble.style.left = Math.random() * 100 + '%';
+                    bubble.style.animationDuration = (Math.random() * 1 + 1) + 's';
+                    bubbleContainer.appendChild(bubble);
+                    
+                    setTimeout(() => {
+                        bubble.remove();
+                    }, 3000);
+                }
+            }, 500);
+        }
+
+        // Celebration effects
+        function celebrate() {
+            const container = document.getElementById('celebrationContainer');
+            container.style.display = 'block';
+            
+            // Create confetti
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    confetti.style.background = `hsl(${Math.random() * 360}, 100%, 50%)`;
+                    container.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+            
+            // Create fireworks
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.className = 'firework';
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 100 + '%';
+                    container.appendChild(firework);
+                    
+                    setTimeout(() => firework.remove(), 1000);
+                }, i * 200);
+            }
+            
+            setTimeout(() => {
+                container.style.display = 'none';
+            }, 5000);
+        }
+
+        // Enhanced solve with celebration
+        function celebrateAndSolve() {
+            createSparkles();
+            setTimeout(() => {
+                solveWaterJug();
+                if (checkSolvability(parseInt(document.getElementById('jugX').value), 
+                                    parseInt(document.getElementById('jugY').value),
+                                    parseInt(document.getElementById('target').value))) {
+                    celebrate();
+                }
+            }, 500);
+        }
+
+        // Reset with animation
+        function resetWithAnimation() {
+            const jugs = document.querySelectorAll('.jug-container');
+            jugs.forEach(jug => {
+                jug.style.transform = 'scale(0.8) rotate(-5deg)';
+                jug.style.opacity = '0';
+            });
+            
+            setTimeout(() => {
+                resetJugs();
+                jugs.forEach(jug => {
+                    jug.style.transform = 'scale(1) rotate(0)';
+                    jug.style.opacity = '1';
+                });
+            }, 300);
+        }
+
+        // Set example with sparkles
+        function setExampleWithSparkles() {
+            createSparkles();
+            setTimeout(() => {
+                document.getElementById('jugX').value = 5;
+                document.getElementById('jugY').value = 3;
+                document.getElementById('target').value = 4;
+                solveWaterJug();
+                celebrate();
+            }, 500);
+        }
+
+        // Create sparkle effect
+        function createSparkles() {
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.style.position = 'fixed';
+                sparkle.style.left = Math.random() * 100 + '%';
+                sparkle.style.top = Math.random() * 100 + '%';
+                sparkle.style.color = 'gold';
+                sparkle.style.fontSize = '20px';
+                sparkle.style.zIndex = '9999';
+                sparkle.innerHTML = '✨';
+                sparkle.style.animation = 'sparkle 1s ease-out forwards';
+                document.body.appendChild(sparkle);
+                
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        // Add sparkle animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes sparkle {
+                0% { transform: scale(0) rotate(0deg); opacity: 1; }
+                100% { transform: scale(3) rotate(180deg); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Utility functions
+        function gcd(a, b) {
+            while (b !== 0) {
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        function checkSolvability(x, y, target) {
+            if (target > Math.max(x, y)) return false;
+            if (target % gcd(x, y) !== 0) return false;
+            return true;
+        }
+
+        function solveWaterJug() {
+            xCapacity = parseInt(document.getElementById('jugX').value);
+            yCapacity = parseInt(document.getElementById('jugY').value);
+            target = parseInt(document.getElementById('target').value);
+
+            document.getElementById('jug1Capacity').innerHTML = `Capacity: ${xCapacity}L ✨`;
+            document.getElementById('jug2Capacity').innerHTML = `Capacity: ${yCapacity}L ✨`;
+
+            let gcdValue = gcd(xCapacity, yCapacity);
+            animateValue('gcdValue', 0, gcdValue, 500);
+
+            let solvable = checkSolvability(xCapacity, yCapacity, target);
+            let solvableBadge = document.getElementById('solvableBadge');
+            
+            if (solvable) {
+                solvableBadge.innerHTML = '<span class="badge badge-success">✨ Solvable ✨</span>';
+                findSolutionSteps(xCapacity, yCapacity, target);
+            } else {
+                solvableBadge.innerHTML = '<span class="badge badge-warning">🌧️ Not Solvable 🌧️</span>';
+                showError(`✨ Cannot measure ${target}L with ${xCapacity}L and ${yCapacity}L ✨`);
+            }
+        }
+
+        function animateValue(elementId, start, end, duration) {
+            const element = document.getElementById(elementId);
+            const range = end - start;
+            const increment = range / (duration / 16);
+            let current = start;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= end) {
+                    current = end;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current * 10) / 10;
+            }, 16);
+        }
+
+        function findSolutionSteps(xCap, yCap, target) {
+            steps = [];
+            let x = 0, y = 0;
+            
+            steps.push({
+                x: 0,
+                y: 0,
+                action: "🌟 Begin magic: Both jugs empty"
+            });
+
+            let approach1 = solveApproach(xCap, yCap, target, true);
+            let approach2 = solveApproach(xCap, yCap, target, false);
+            
+            if (approach1.length <= approach2.length) {
+                steps = steps.concat(approach1);
+            } else {
+                steps = steps.concat(approach2);
+            }
+
+            displaySteps();
+            document.getElementById('stepsCount').innerHTML = steps.length - 1;
+            currentStep = 0;
+            
+            // Animate through steps
+            animateThroughSteps();
+        }
+
+        function animateThroughSteps() {
+            let stepIndex = 0;
+            if (animationInterval) clearInterval(animationInterval);
+            
+            animationInterval = setInterval(() => {
+                if (stepIndex < steps.length) {
+                    showStep(stepIndex);
+                    highlightStep(stepIndex);
+                    updateActionBadge(stepIndex);
+                    stepIndex++;
+                } else {
+                    clearInterval(animationInterval);
+                    document.getElementById('currentAction').innerHTML = '🎉 Magic Complete! 🎉';
+                }
+            }, 1500);
+        }
+
+        function updateActionBadge(stepIndex) {
+            const step = steps[stepIndex];
+            if (!step) return;
+            
+            let badge = document.getElementById('currentAction');
+            if (step.action.includes('Fill')) {
+                badge.className = 'badge action-fill';
+            } else if (step.action.includes('Empty')) {
+                badge.className = 'badge action-empty';
+            } else if (step.action.includes('Pour')) {
+                badge.className = 'badge action-pour';
+            } else {
+                badge.className = 'badge badge-info';
+            }
+            badge.innerHTML = step.action;
+        }
+
+        function highlightStep(index) {
+            const steps = document.querySelectorAll('.step-item');
+            steps.forEach((step, i) => {
+                if (i === index) {
+                    step.style.background = 'linear-gradient(135deg, #667eea20, #764ba220)';
+                    step.style.transform = 'translateX(20px) scale(1.05)';
+                    step.style.boxShadow = '0 10px 30px rgba(102, 126, 234, 0.4)';
+                } else {
+                    step.style.background = 'white';
+                    step.style.transform = 'translateX(0) scale(1)';
+                    step.style.boxShadow = 'none';
+                }
+            });
+        }
+
+        function solveApproach(xCap, yCap, target, fillFirst) {
+            let steps = [];
+            let x = 0, y = 0;
+            
+            while (x !== target && y !== target) {
+                if (fillFirst) {
+                    if (x === 0) {
+                        x = xCap;
+                        steps.push({ x, y, action: `✨ Fill Jug X with magical water (${xCap}L)` });
+                    } else if (y === yCap) {
+                        y = 0;
+                        steps.push({ x, y, action: `🌊 Empty Jug Y into the void` });
+                    } else {
+                        let pour = Math.min(x, yCap - y);
+                        x -= pour;
+                        y += pour;
+                        steps.push({ x, y, action: `💧 Pour ${pour}L from X to Y (magical transfer)` });
+                    }
+                } else {
+                    if (y === 0) {
+                        y = yCap;
+                        steps.push({ x, y, action: `✨ Fill Jug Y with magical water (${yCap}L)` });
+                    } else if (x === xCap) {
+                        x = 0;
+                        steps.push({ x, y, action: `🌊 Empty Jug X into the void` });
+                    } else {
+                        let pour = Math.min(y, xCap - x);
+                        y -= pour;
+                        x += pour;
+                        steps.push({ x, y, action: `💧 Pour ${pour}L from Y to X (magical transfer)` });
+                    }
+                }
+                
+                if (x === target || y === target) break;
+            }
+            
+            return steps;
+        }
+
+        function showStep(index) {
+            if (index < 0 || index >= steps.length) return;
+            
+            let step = steps[index];
+            
+            // Animate water levels
+            let percent1 = (step.x / xCapacity) * 100;
+            let percent2 = (step.y / yCapacity) * 100;
+            
+            animateWater('jug1Water', percent1, step.x);
+            animateWater('jug2Water', percent2, step.y);
+
+            // Add splash effect
+            createSplashEffect();
+        }
+
+        function animateWater(elementId, targetPercent, amount) {
+            const element = document.getElementById(elementId);
+            const currentPercent = parseFloat(element.style.height) || 0;
+            const step = (targetPercent - currentPercent) / 10;
+            let count = 0;
+            
+            const timer = setInterval(() => {
+                count++;
+                const newPercent = currentPercent + (step * count);
+                element.style.height = newPercent + '%';
+                document.getElementById(elementId.replace('Water', 'Amount')).innerHTML = Math.round(amount) + 'L';
+                
+                if (count >= 10) {
+                    clearInterval(timer);
+                }
+            }, 50);
+        }
+
+        function createSplashEffect() {
+            const splash = document.createElement('div');
+            splash.style.position = 'fixed';
+            splash.style.left = '50%';
+            splash.style.bottom = '20px';
+            splash.style.transform = 'translateX(-50%)';
+            splash.style.fontSize = '30px';
+            splash.style.animation = 'splash 1s ease-out forwards';
+            splash.innerHTML = '💦';
+            document.body.appendChild(splash);
+            
+            setTimeout(() => splash.remove(), 1000);
+        }
+
+        // Add splash animation
+        const splashStyle = document.createElement('style');
+        splashStyle.textContent = `
+            @keyframes splash {
+                0% { transform: translateX(-50%) scale(0); opacity: 1; }
+                100% { transform: translateX(-50%) scale(3); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(splashStyle);
+
+        function displaySteps() {
+            let stepsHtml = '';
+            steps.forEach((step, index) => {
+                let actionClass = 'badge-info';
+                if (step.action.includes('Fill')) actionClass = 'action-fill';
+                else if (step.action.includes('Empty')) actionClass = 'action-empty';
+                else if (step.action.includes('Pour')) actionClass = 'action-pour';
+                
+                stepsHtml += `
+                    <div class="step-item" onclick="showStep(${index})" style="animation-delay: ${index * 0.1}s">
+                        <div class="step-number">${index}</div>
+                        <div class="step-desc">${step.action}</div>
+                        <div class="step-jugs">
+                            <span class="jug-indicator"><i class="fas fa-flask" style="color: #4facfe;"></i> ${step.x}L</span>
+                            <span class="jug-indicator"><i class="fas fa-flask" style="color: #fc4a1a;"></i> ${step.y}L</span>
+                        </div>
+                        <span class="action-badge ${actionClass}" style="margin-left: 15px;">✨</span>
+                    </div>
+                `;
+            });
+            document.getElementById('stepsList').innerHTML = stepsHtml;
+        }
+
+        function resetJugs() {
+            document.getElementById('jug1Water').style.height = '0%';
+            document.getElementById('jug2Water').style.height = '0%';
+            document.getElementById('jug1Amount').innerHTML = '0';
+            document.getElementById('jug2Amount').innerHTML = '0';
+            document.getElementById('stepsCount').innerHTML = '0';
+            document.getElementById('currentAction').innerHTML = 'Ready to cast spells';
+            
+            steps = [{
+                x: 0,
+                y: 0,
+                action: "🌟 Begin magic: Both jugs empty"
+            }];
+            displaySteps();
+            if (animationInterval) clearInterval(animationInterval);
+        }
+
+        function showError(message) {
+            steps = [{
+                x: 0,
+                y: 0,
+                action: message
+            }];
+            displaySteps();
+            resetJugs();
+        }
+
+        // Initialize
+        window.onload = function() {
+            createBubbles();
+            createRain();
+            createJugBubbles(1);
+            createJugBubbles(2);
+            setExampleWithSparkles();
+        };
+    </script>
+</body>
+</html>
